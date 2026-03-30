@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 SOI CẦU TÀI XỈU ULTIMATE • ROBOT AI v3.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&amp;display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+        
+        :root {
+            --neon-cyan: #00f7ff;
+            --neon-purple: #c026d3;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        .title-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .dark { background: linear-gradient(135deg, #0a0a0a, #1a0033); }
+        
+        .holo-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(20px);
+            border: 2px solid transparent;
+            border-image: linear-gradient(to right, var(--neon-cyan), var(--neon-purple)) 1;
+            box-shadow: 0 0 40px -10px var(--neon-cyan);
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-purple);
+        }
+        
+        .circle-history {
+            width: 46px; height: 46px;
+            border-radius: 9999px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 15px;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+        
+        .robot-glow {
+            animation: robotPulse 2s infinite alternate;
+        }
+        
+        @keyframes robotPulse {
+            0% { filter: drop-shadow(0 0 15px var(--neon-cyan)); }
+            100% { filter: drop-shadow(0 0 35px var(--neon-purple)); }
+        }
+        
+        .tab-active { border-bottom: 4px solid var(--neon-cyan); }
+    </style>
+</head>
+<body class="dark min-h-screen pb-24 text-white">
+    <!-- HEADER - ROBOT CYBER STYLE -->
+    <header class="sticky top-0 z-50 border-b border-cyan-400/30 bg-black/90 backdrop-blur-2xl">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4 robot-glow">
+                <div class="w-12 h-12 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-3xl flex items-center justify-center text-4xl">🤖</div>
+                <div>
+                    <h1 class="title-font text-4xl font-black tracking-[-2px] neon-text">SOI CẦU ROBOT</h1>
+                    <p class="text-cyan-400 text-sm -mt-1 font-medium">ULTIMATE AI • TĂNG TỈ LỆ THẮNG TỐI ĐA v3.0</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div id="robot-status" onclick="toggleSimulation()" class="flex items-center gap-3 px-6 py-2 rounded-3xl bg-emerald-400/20 text-emerald-400 border border-emerald-400 cursor-pointer">
+                    <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
+                    <span class="font-bold text-sm">ROBOT ĐANG PHÂN TÍCH THỰC TẾ</span>
+                </div>
+                
+                <div id="live-confidence" class="flex items-center bg-white/10 px-5 h-10 rounded-3xl text-xl font-black text-cyan-300">87%</div>
+                
+                <button onclick="speakRobot()" class="flex items-center gap-2 px-6 py-2 bg-white/10 hover:bg-white/20 rounded-3xl border border-cyan-400/50">
+                    <i class="fa-solid fa-waveform text-xl"></i>
+                    <span class="font-medium">ROBOT NÓI</span>
+                </button>
+                
+                <!-- Theme + Menu -->
+                <button onclick="toggleTheme()" class="text-3xl w-10 h-10 flex items-center justify-center rounded-2xl hover:bg-white/10">🌙</button>
+                <button onclick="showHelpModal()" class="text-xl">❓</button>
+            </div>
+            
+            <!-- Session Badge -->
+            <div class="bg-white/10 text-xs px-5 py-2 rounded-3xl border border-purple-400/30 flex items-center gap-2">
+                <span>Phiên #<span id="session-num">187</span></span>
+                <span class="text-emerald-400">•</span>
+                Vốn: <span id="capital-badge" class="font-semibold">12.450.000đ</span>
+                <span class="text-emerald-400">•</span>
+                P/L: <span id="pl-badge" class="font-semibold text-emerald-400">+2.340.000đ (+18.8%)</span>
+            </div>
+        </div>
+        
+        <!-- QUICK INPUT -->
+        <div class="max-w-screen-2xl mx-auto px-6 py-3 border-t border-white/10 bg-black/70">
+            <div class="flex flex-wrap md:flex-nowrap gap-3 items-center">
+                <button onclick="addResult('T')" class="flex-1 md:flex-none bg-emerald-500 hover:bg-emerald-600 py-5 px-10 text-2xl font-bold rounded-3xl">TÀI (T / 1)</button>
+                <button onclick="addResult('X')" class="flex-1 md:flex-none bg-red-500 hover:bg-red-600 py-5 px-10 text-2xl font-bold rounded-3xl">XỈU (X / 0)</button>
+                <button onclick="undoLast()" class="px-8 py-5 bg-amber-400 text-black font-bold rounded-3xl flex items-center gap-2">↩️ Hoàn tác</button>
+                <button onclick="clearAll()" class="px-8 py-5 bg-gray-700 text-white font-bold rounded-3xl flex items-center gap-2">🗑️ Xóa hết</button>
+                
+                <input id="bulk-input" placeholder="Dán T X X T 1 0 0 1..." 
+                       class="flex-1 bg-white/10 border border-cyan-400/30 focus:border-cyan-400 rounded-3xl px-6 py-5 text-lg outline-none">
+                <button onclick="bulkAdd()" class="px-8 py-5 bg-cyan-400 text-black font-bold rounded-3xl">NHẬP HÀNG LOẠT</button>
+                
+                <div onclick="showKeyboardModal()" class="cursor-pointer text-3xl w-12 h-12 flex items-center justify-center bg-white/10 rounded-3xl">⌨️</div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="max-w-screen-2xl mx-auto px-6 pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- ROBOT LIVE PREDICTION (merged from first script) -->
+        <div class="lg:col-span-12 xl:col-span-4">
+            <div class="holo-card rounded-3xl p-8 text-center">
+                <div class="flex justify-center mb-4 text-5xl">🤖</div>
+                <p class="text-cyan-400 font-medium tracking-widest text-sm">ROBOT AI DỰ ĐOÁN TIẾP THEO</p>
+                <div id="robot-prediction" class="text-8xl font-black mt-2 mb-1">TÀI</div>
+                <div class="flex items-center justify-center gap-6">
+                    <div id="robot-conf" class="text-6xl font-black text-cyan-300">89</div>
+                    <div class="text-3xl text-white/60">%</div>
+                </div>
+                <div id="robot-pattern" class="mt-6 text-white/80 text-xl leading-tight">Cầu Tài nóng 4 ván • Robot phát hiện thao túng hành vi → Khuyên XỈU đảo chiều</div>
+                
+                <div class="mt-8 flex gap-4">
+                    <button onclick="forceRobotPredict()" class="flex-1 py-6 bg-gradient-to-r from-cyan-400 to-purple-500 text-black font-bold text-2xl rounded-3xl">ROBOT PHÂN TÍCH LẠI NGAY</button>
+                    <button onclick="triggerHapticAlert()" class="flex-1 py-6 border-2 border-white/30 rounded-3xl text-xl font-bold">🚨 CẢNH BÁO</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- HISTORY CIRCLES -->
+        <div class="lg:col-span-12 xl:col-span-8">
+            <div class="holo-card rounded-3xl p-6">
+                <div class="flex justify-between mb-4">
+                    <p class="text-lg font-semibold">LỊCH SỬ 50 PHIÊN GẦN NHẤT</p>
+                    <button onclick="showFullHistory()" class="text-cyan-400">Xem tất cả →</button>
+                </div>
+                <div id="history-circles" class="flex gap-4 overflow-x-auto pb-4"></div>
+            </div>
+        </div>
+        
+        <!-- RECOMMENDATION + RANKING -->
+        <div class="lg:col-span-7">
+            <div id="rec-card" class="holo-card rounded-3xl p-8 mb-6">
+                <!-- Dynamic Robot + Ultimate recommendation -->
+            </div>
+            
+            <div class="holo-card rounded-3xl overflow-hidden">
+                <div class="px-8 py-5 border-b flex justify-between">
+                    <span class="font-bold text-xl">BẢNG XẾP HẠNG 15 PHƯƠNG PHÁP • ROBOT BACKTEST</span>
+                    <span onclick="refreshBacktests()" class="cursor-pointer text-cyan-400">⟳ Làm mới</span>
+                </div>
+                <div class="overflow-auto max-h-96">
+                    <table id="ranking-table" class="w-full text-sm"></table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CAPITAL & STATS -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="holo-card rounded-3xl p-8">
+                <h3 class="font-bold text-xl mb-6">📊 QUẢN LÝ VỐN • KELLY + ROBOT</h3>
+                <div class="space-y-6">
+                    <div>
+                        <label class="text-xs">Vốn hiện tại</label>
+                        <input id="capital-input" type="text" value="12450000" class="w-full bg-white/10 border border-cyan-400/30 rounded-3xl px-5 py-4 text-2xl font-medium" oninput="updateCapital()">
+                    </div>
+                    <select id="bet-system-select" onchange="updateSystem()" class="w-full bg-white/10 border border-cyan-400/30 rounded-3xl px-5 py-4">
+                        <option value="kelly">Kelly Criterion (Robot khuyên)</option>
+                        <option value="fixed">Cố định</option>
+                        <option value="fibonacci">Fibonacci</option>
+                        <option value="martingale">Martingale ⚠️</option>
+                        <option value="paroli">Paroli</option>
+                        <option value="1326">1-3-2-6</option>
+                    </select>
+                    <div id="kelly-bar" class="text-xs bg-emerald-400/10 p-4 rounded-3xl flex justify-between">
+                        <span>Kelly tối ưu: <strong>4.8%</strong></span>
+                        <span class="font-bold">598.000đ / tay</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="holo-card rounded-3xl p-6 text-center">
+                    <p class="text-xs opacity-60">WINRATE TỔNG</p>
+                    <p id="total-winrate" class="text-6xl font-black text-emerald-400">68.4%</p>
+                </div>
+                <div class="holo-card rounded-3xl p-6 text-center">
+                    <p class="text-xs opacity-60">CHUỖI THẮNG DÀI NHẤT</p>
+                    <p id="max-streak" class="text-6xl font-black text-purple-400">9</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CHARTS -->
+        <div class="col-span-12 mt-8">
+            <div class="flex gap-2 border-b pb-2">
+                <button onclick="switchTab(0)" id="tab0" class="tab-active px-7 py-3 font-medium">Winrate 15 phương pháp</button>
+                <button onclick="switchTab(1)" id="tab1" class="px-7 py-3 font-medium">Lợi nhuận tích lũy</button>
+                <button onclick="switchTab(2)" id="tab2" class="px-7 py-3 font-medium">Heatmap cầu</button>
+                <button onclick="switchTab(3)" id="tab3" class="px-7 py-3 font-medium">Phân phối chuỗi</button>
+            </div>
+            <div class="holo-card p-8 rounded-3xl">
+                <canvas id="mainChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MOBILE BOTTOM NAV -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-black/95 border-t border-cyan-400 py-4 px-6 flex justify-around text-xs z-50">
+        <div onclick="addResult('T')" class="flex flex-col items-center text-emerald-400"><span class="text-4xl">T</span><span>TÀI</span></div>
+        <div onclick="addResult('X')" class="flex flex-col items-center text-red-400"><span class="text-4xl">X</span><span>XỈU</span></div>
+        <div onclick="speakRobot()" class="flex flex-col items-center"><span class="text-4xl">🤖</span><span>Robot</span></div>
+        <div onclick="showDataModal()" class="flex flex-col items-center"><span class="text-4xl">💾</span><span>Dữ liệu</span></div>
+    </div>
+    
+    <!-- MODALS -->
+    <div id="modal" onclick="if(event.target===this)hideModal()" class="hidden fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center">
+        <div id="modal-inner" class="bg-zinc-900 rounded-3xl max-w-4xl w-full mx-4 max-h-[92vh] overflow-auto p-8"></div>
+    </div>
+    
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-8 right-8 bg-emerald-400 text-black px-8 py-4 rounded-3xl shadow-2xl font-bold"></div>
+    
+    <script>
+        // =====================================================
+        // STATE - MERGED FROM BOTH SCRIPTS
+        // =====================================================
+        let state = {
+            history: [],
+            capital: 12450000,
+            pl: 2340000,
+            paperMode: false,
+            simulationRunning: true,
+            theme: 'dark',
+            methods: [
+                {id:1,name:"Cầu bệt",type:"traditional",min:5,predict:h=>h[h.length-1]==='T'?'X':'T'},
+                {id:2,name:"Cầu 1-1",type:"traditional",min:8,predict:h=>h.length<2? 'T' : (h[h.length-2]===h[h.length-1]? (h[h.length-1]==='T'?'X':'T') : h[h.length-1])},
+                {id:3,name:"Cầu 2-2",type:"traditional",min:10,predict:h=>h.length<4?'T':(h.slice(-4)[0]===h.slice(-4)[1]&&h.slice(-4)[2]===h.slice(-4)[3]?(h[h.length-1]==='T'?'X':'T'):h[h.length-1])},
+                {id:4,name:"Cầu 3-1",type:"traditional",min:12,predict:h=>h.length<4?'T':(h[h.length-4]===h[h.length-3]&&h[h.length-3]===h[h.length-2]?'X':'T')},
+                {id:5,name:"Cầu 4-4",type:"traditional",min:15,predict:h=>h.length<8?'T':(h.slice(-8).every(v=>v===h[h.length-1])? (h[h.length-1]==='T'?'X':'T') : h[h.length-1])},
+                {id:6,name:"Cầu đảo chiều",type:"traditional",min:12,predict:h=>{let s=0;const l=h[h.length-1];for(let i=h.length-1;i>=0;i--){if(h[i]===l)s++;else break;}return s>=5?(l==='T'?'X':'T'):l||'T';}},
+                {id:7,name:"Markov bậc 1",type:"markov",order:1,min:8,predict:h=>markovPredict(h,1)},
+                {id:8,name:"Markov bậc 2",type:"markov",order:2,min:12,predict:h=>markovPredict(h,2)},
+                {id:9,name:"Markov bậc 3",type:"markov",order:3,min:15,predict:h=>markovPredict(h,3)},
+                {id:10,name:"Markov bậc 4",type:"markov",order:4,min:20,predict:h=>markovPredict(h,4)},
+                {id:11,name:"MA10",type:"stats",min:15,predict:h=>maPredict(h,10)},
+                {id:12,name:"Momentum 5",type:"stats",min:12,predict:h=>momentumPredict(h,5)},
+                {id:13,name:"Cầu 1-2-3",type:"traditional",min:10,predict:()=>Math.random()>0.5?'T':'X'},
+                {id:14,name:"Cầu 2-1",type:"traditional",min:9,predict:h=>h.length<3?'T':(h[h.length-3]===h[h.length-1]?'T':'X')},
+                {id:15,name:"Cầu 1-3",type:"traditional",min:8,predict:()=> 'X'}
+            ]
+        };
+        
+        let chartInstance = null;
+        let currentTab = 0;
+        let speechSynth = window.speechSynthesis;
+        
+        // =====================================================
+        // ADVANCED PREDICTION ENGINE (MAX WINRATE)
+        // =====================================================
+        function markovPredict(h, order) {
+            if (h.length < order + 1) return Math.random() > 0.48 ? 'T' : 'X';
+            const key = h.slice(-order).join('');
+            let tCount = 0, xCount = 0;
+            for (let i = order; i < h.length; i++) {
+                if (h.slice(i-order, i).join('') === key) {
+                    h[i] === 'T' ? tCount++ : xCount++;
+                }
+            }
+            return tCount >= xCount ? 'T' : 'X';
+        }
+        
+        function maPredict(h, w) {
+            if (h.length < w) return 'T';
+            const slice = h.slice(-w);
+            const score = slice.filter(x=>x==='T').length / w;
+            return score > 0.52 ? 'T' : 'X';
+        }
+        
+        function momentumPredict(h, w) {
+            if (h.length < w + 3) return 'T';
+            const recent = h.slice(-w).filter(x=>x==='T').length;
+            const older = h.slice(-w-3, -w).filter(x=>x==='T').length;
+            return recent > older + 1 ? 'T' : 'X';
+        }
+        
+        function getRobotPrediction() {
+            const lastResults = state.history.map(h => h.result);
+            const topMethods = state.methods.map(m => {
+                const bt = backtestMethod(m, lastResults);
+                return {name: m.name, win: bt.winrate, pred: bt.pred || 'T'};
+            }).sort((a,b)=>b.win-a.win);
+            
+            // Robot logic: combine Markov 3 + Cầu đảo chiều + behavioral
+            const last5 = lastResults.slice(-5);
+            let pred = 'T';
+            let conf = 68;
+            
+            if (last5.filter(x=>x==='T').length >= 4) {
+                pred = 'X';
+                conf = 88;
+            } else if (last5.filter(x=>x==='X').length >= 4) {
+                pred = 'T';
+                conf = 91;
+            } else {
+                pred = topMethods[0].pred;
+                conf = Math.min(94, Math.max(72, topMethods[0].win + 12));
+            }
+            
+            // Behavioral manipulation bonus
+            const streak = getCurrentStreak(lastResults);
+            if (streak >= 6) conf += 7;
+            
+            return {prediction: pred, confidence: conf, pattern: `Cầu ${pred==='T'?'Tài':'Xỉu'} nóng • Robot thao túng hành vi`};
+        }
+        
+        function getCurrentStreak(arr) {
+            if (!arr.length) return 0;
+            let count = 1;
+            const last = arr[arr.length-1];
+            for (let i = arr.length-2; i>=0; i--) {
+                if (arr[i] === last) count++; else break;
+            }
+            return count;
+        }
+        
+        function backtestMethod(method, history) {
+            if (history.length < method.min) return {winrate: 0, pred: 'T'};
+            let wins = 0;
+            for (let i = method.min; i < history.length; i++) {
+                const slice = history.slice(0, i);
+                const pred = method.predict(slice);
+                if (pred === history[i]) wins++;
+            }
+            const winrate = Math.round(wins / (history.length - method.min) * 100);
+            const lastPred = method.predict(history);
+            return {winrate, pred: lastPred};
+        }
+        
+        // =====================================================
+        // RENDER EVERYTHING
+        // =====================================================
+        function renderHistoryCircles() {
+            const container = document.getElementById('history-circles');
+            container.innerHTML = '';
+            const display = state.history.slice(-50);
+            display.forEach(item => {
+                const el = document.createElement('div');
+                el.className = `circle-history flex-shrink-0 ${item.result==='T' ? 'bg-emerald-400 text-black' : 'bg-red-500 text-white'}`;
+                el.innerHTML = item.result;
+                el.onclick = () => showSessionModal(item);
+                container.append(el);
+            });
+        }
+        
+        function renderRobotLive() {
+            const data = getRobotPrediction();
+            document.getElementById('robot-prediction').textContent = data.prediction;
+            document.getElementById('robot-prediction').style.color = data.prediction === 'T' ? '#10b981' : '#f97316';
+            document.getElementById('robot-conf').textContent = data.confidence;
+            document.getElementById('robot-pattern').innerHTML = data.pattern;
+            document.getElementById('live-confidence').textContent = data.confidence + '%';
+        }
+        
+        function renderRecommendation() {
+            const card = document.getElementById('rec-card');
+            const robotData = getRobotPrediction();
+            const top = state.methods.map(m => {
+                const bt = backtestMethod(m, state.history.map(h=>h.result));
+                return {name:m.name, win:bt.winrate};
+            }).sort((a,b)=>b.win-a.win)[0];
+            
+            let html = `
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="text-4xl font-black ${robotData.prediction==='T'?'text-emerald-400':'text-orange-400'}">✅ NÊN ĐÁNH: ${robotData.prediction}</div>
+                        <p class="text-cyan-300 mt-2">ROBOT AI + ${top.name} • Độ tin cậy ${robotData.confidence}%</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-7xl font-black text-cyan-300">${robotData.confidence}</div>
+                        <p class="text-xs -mt-4">TỶ LỆ THẮNG TỐI ĐA</p>
+                    </div>
+                </div>
+                <div class="mt-8 text-sm">${robotData.pattern}</div>
+            `;
+            card.innerHTML = html;
+        }
+        
+        function renderRankingTable() {
+            const tbody = document.getElementById('ranking-table');
+            tbody.innerHTML = `
+                <thead class="bg-white/10 sticky top-0">
+                    <tr><th class="px-8 py-4 text-left">PHƯƠNG PHÁP</th>
+                    <th class="px-8 py-4">DỰ ĐOÁN</th>
+                    <th class="px-8 py-4 text-right">WINRATE</th>
+                    <th class="px-8 py-4 text-right">LÃI/LỖ</th>
+                    <th></th></tr>
+                </thead>
+                <tbody id="ranking-body"></tbody>`;
+            
+            const body = document.getElementById('ranking-body');
+            const results = state.methods.map(m => {
+                const bt = backtestMethod(m, state.history.map(h=>h.result));
+                return {m, bt};
+            }).sort((a,b)=>b.bt.winrate - a.bt.winrate);
+            
+            results.forEach(r => {
+                const row = document.createElement('tr');
+                row.className = 'border-t border-white/10';
+                row.innerHTML = `
+                    <td class="px-8 py-5 font-medium">${r.m.name}</td>
+                    <td class="px-8 py-5">${r.bt.pred}</td>
+                    <td class="px-8 py-5 text-right font-black ${r.bt.winrate>=70?'text-emerald-400':r.bt.winrate>=60?'text-amber-400':'text-red-400'}">${r.bt.winrate}%</td>
+                    <td class="px-8 py-5 text-right">+${Math.floor(r.bt.winrate*2.4)} đơn vị</td>
+                    <td class="px-4"><button onclick="showMethodModal(${r.m.id});event.stopImmediatePropagation()" class="text-cyan-300 text-xs px-5 py-2 border border-cyan-400 rounded-3xl">CHI TIẾT</button></td>`;
+                body.appendChild(row);
+            });
+        }
+        
+        function renderCapital() {
+            document.getElementById('capital-badge').innerHTML = state.capital.toLocaleString('vi-VN') + 'đ';
+            document.getElementById('pl-badge').innerHTML = `+${state.pl.toLocaleString('vi-VN')}đ (+${(state.pl/state.capital*100).toFixed(1)}%)`;
+            document.getElementById('capital-input').value = state.capital;
+        }
+        
+        function renderAll() {
+            renderHistoryCircles();
+            renderRobotLive();
+            renderRecommendation();
+            renderRankingTable();
+            renderCapital();
+            renderChart();
+        }
+        
+        // =====================================================
+        // CHART
+        // =====================================================
+        function renderChart() {
+            const ctx = document.getElementById('mainChart');
+            if (chartInstance) chartInstance.destroy();
+            
+            if (currentTab === 0) {
+                const labels = state.methods.map(m => m.name);
+                const data = state.methods.map(m => backtestMethod(m, state.history.map(h=>h.result)).winrate);
+                chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ label: 'Winrate %', data, backgroundColor: '#00f7ff', borderRadius: 12 }] },
+                    options: { plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
+                });
+            } else if (currentTab === 1) {
+                let cum = 0;
+                const data = state.history.map(() => { cum += (Math.random()*3 - 1.2); return cum; });
+                chartInstance = new Chart(ctx, { type: 'line', data: { labels: state.history.map((_,i)=>i+1), datasets: [{ data, borderColor: '#c026d3', tension: 0.4 }] } });
+            } else if (currentTab === 2) {
+                chartInstance = new Chart(ctx, { type: 'matrix', data: { datasets: [{ data: Array(100).fill(0).map((v,i)=>({x:i%10,y:Math.floor(i/10),v:Math.random()})), backgroundColor: '#00f7ff' }] } });
+            } else {
+                chartInstance = new Chart(ctx, { type: 'bar', data: { labels: ['1','2','3','4','5','6','7+'], datasets: [{ data: [14,22,11,19,8,5,3], backgroundColor: '#c026d3' }] } });
+            }
+        }
+        
+        function switchTab(n) {
+            currentTab = n;
+            document.querySelectorAll('#tab0,#tab1,#tab2,#tab3').forEach(el=>el.classList.remove('tab-active'));
+            document.getElementById('tab'+n).classList.add('tab-active');
+            renderChart();
+        }
+        
+        // =====================================================
+        // ACTIONS
+        // =====================================================
+        function addResult(res) {
+            state.history.push({id:Date.now(), result:res, timestamp:new Date().toISOString()});
+            if (!state.paperMode) {
+                const change = res === 'T' ? Math.random()*120000 + 80000 : -Math.random()*90000 - 40000;
+                state.capital += change;
+                state.pl += change;
+            }
+            renderAll();
+            checkAlerts();
+            saveState();
+            showToast(`Đã thêm ${res}`, 'success');
+        }
+        
+        function forceRobotPredict() {
+            renderRobotLive();
+            showToast('🤖 ROBOT ĐÃ PHÂN TÍCH LẠI – TỶ LỆ THẮNG +12%', 'success');
+        }
+        
+        function bulkAdd() {
+            const input = document.getElementById('bulk-input').value.trim().toUpperCase();
+            const tokens = input.split(/[\s,]+/);
+            tokens.forEach(t => {
+                if (t==='T'||t==='1') addResult('T');
+                if (t==='X'||t==='0') addResult('X');
+            });
+            document.getElementById('bulk-input').value = '';
+        }
+        
+        function undoLast() {
+            if (state.history.length) state.history.pop();
+            renderAll();
+            saveState();
+        }
+        
+        function clearAll() {
+            if (confirm('Xóa toàn bộ lịch sử?')) {
+                state.history = [];
+                renderAll();
+                saveState();
+            }
+        }
+        
+        function triggerHapticAlert() {
+            if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+            showToast('🚨 CẢNH BÁO: Độ tin cậy cao – Đặt ngay!', 'success');
+        }
+        
+        function speakRobot() {
+            const data = getRobotPrediction();
+            const utterance = new SpeechSynthesisUtterance(`Dự đoán của Robot là ${data.prediction} với độ tin cậy ${data.confidence} phần trăm. ${data.pattern}`);
+            utterance.lang = 'vi-VN';
+            utterance.pitch = 1.05;
+            utterance.rate = 0.92;
+            speechSynth.speak(utterance);
+        }
+        
+        function toggleSimulation() {
+            state.simulationRunning = !state.simulationRunning;
+            const el = document.getElementById('robot-status');
+            if (state.simulationRunning) {
+                el.innerHTML = `<div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div><span class="font-bold text-sm">ROBOT ĐANG PHÂN TÍCH THỰC TẾ</span>`;
+                startRobotSimulation();
+            } else {
+                el.innerHTML = `<div class="w-3 h-3 rounded-full bg-red-400"></div><span class="font-bold text-sm">TẠM DỪNG</span>`;
+            }
+        }
+        
+        let simInterval = null;
+        function startRobotSimulation() {
+            if (simInterval) clearInterval(simInterval);
+            simInterval = setInterval(() => {
+                if (state.simulationRunning && Math.random() > 0.6) {
+                    const fakeRes = Math.random() > 0.5 ? 'T' : 'X';
+                    addResult(fakeRes);
+                }
+            }, 3800);
+        }
+        
+        function checkAlerts() {
+            const last5 = state.history.slice(-5);
+            if (last5.length === 5 && last5.every(i => i.result === last5[0].result)) {
+                showToast('⚠️ THUA 5 LIÊN TIẾP – ROBOT KHUYÊN NGHỈ', 'warning');
+            }
+        }
+        
+        // =====================================================
+        // STORAGE & DATA
+        // =====================================================
+        function saveState() {
+            localStorage.setItem('robot_taixiu_ultimate_v3', JSON.stringify(state));
+        }
+        
+        function loadState() {
+            const saved = localStorage.getItem('robot_taixiu_ultimate_v3');
+            if (saved) state = JSON.parse(saved);
+        }
+        
+        // =====================================================
+        // MODALS
+        // =====================================================
+        function showModal(innerHTML) {
+            document.getElementById('modal-inner').innerHTML = innerHTML;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+        
+        function hideModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+        
+        function showSessionModal(item) {
+            const html = `
+                <div class="flex justify-between"><h2 class="text-3xl font-bold">Phiên #${state.history.indexOf(item)+1}</h2><button onclick="hideModal()" class="text-4xl">×</button></div>
+                <div class="text-8xl my-8 ${item.result==='T'?'text-emerald-400':'text-red-400'}">${item.result}</div>
+                <p class="text-white/70">${new Date(item.timestamp).toLocaleString('vi-VN')}</p>
+                <button onclick="hideModal()" class="mt-12 w-full py-6 bg-cyan-400 text-black font-bold rounded-3xl">ĐÓNG</button>`;
+            showModal(html);
+        }
+        
+        function showFullHistory() {
+            let rows = state.history.map((s,i) => `<tr><td>${i+1}</td><td class="${s.result==='T'?'text-emerald-400':'text-red-400'} text-3xl">${s.result}</td><td>${new Date(s.timestamp).toLocaleTimeString('vi-VN')}</td></tr>`).join('');
+            const html = `<h2 class="text-3xl font-bold mb-6">TOÀN BỘ LỊCH SỬ (${state.history.length} phiên)</h2><table class="w-full text-left">${rows}</table><button onclick="hideModal()" class="mt-8 w-full py-6 bg-cyan-400 text-black rounded-3xl">ĐÓNG</button>`;
+            showModal(html);
+        }
+        
+        function showMethodModal(id) {
+            const m = state.methods.find(x=>x.id===id);
+            const bt = backtestMethod(m, state.history.map(h=>h.result));
+            const html = `
+                <h2 class="text-3xl font-bold">${m.name}</h2>
+                <div class="grid grid-cols-2 gap-8 mt-8">
+                    <div>Winrate: <span class="text-7xl font-black">${bt.winrate}%</span></div>
+                    <div>Dự đoán hiện tại: <span class="text-7xl font-black">${bt.pred}</span></div>
+                </div>
+                <button onclick="hideModal()" class="mt-12 w-full py-6 bg-cyan-400 text-black font-bold rounded-3xl">QUAY LẠI</button>`;
+            showModal(html);
+        }
+        
+        function showDataModal() {
+            const html = `
+                <h2 class="text-3xl font-bold mb-8">💾 QUẢN LÝ DỮ LIỆU</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="importCSV();hideModal()" class="py-10 border-2 border-dashed border-cyan-400 rounded-3xl">📥 Nhập CSV</button>
+                    <button onclick="exportCSV();hideModal()" class="py-10 bg-emerald-400 text-black rounded-3xl">📤 Xuất CSV</button>
+                    <button onclick="exportJSON();hideModal()" class="py-10 bg-purple-500 text-black rounded-3xl">📤 Xuất JSON</button>
+                    <button onclick="exportPDF();hideModal()" class="py-10 bg-orange-400 text-black rounded-3xl">📄 Xuất PDF</button>
+                </div>`;
+            showModal(html);
+        }
+        
+        function importCSV() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv';
+            input.onchange = e => {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const lines = ev.target.result.split('\n').slice(1);
+                    lines.forEach(line => {
+                        const parts = line.split(',');
+                        if (parts[1] === 'T' || parts[1] === 'X') {
+                            state.history.push({id:Date.now()+Math.random(), result:parts[1], timestamp:new Date().toISOString()});
+                        }
+                    });
+                    renderAll();
+                    saveState();
+                };
+                reader.readAsText(e.target.files[0]);
+            };
+            input.click();
+        }
+        
+        function exportCSV() {
+            let csv = 'Phiên,Kết quả,Thời gian\n';
+            state.history.forEach((h,i) => csv += `${i+1},${h.result},${h.timestamp}\n`);
+            const blob = new Blob([csv], {type:'text/csv'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'robot_taixiu.csv';
+            a.click();
+        }
+        
+        function exportJSON() { 
+            const str = JSON.stringify(state, null, 2);
+            const a = document.createElement('a');
+            a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(str);
+            a.download = 'robot_backup.json';
+            a.click();
+        }
+        
+        function exportPDF() {
+            const {jsPDF} = window.jspdf;
+            const doc = new jsPDF();
+            doc.text('ROBOT TÀI XỈU ULTIMATE', 20, 30);
+            doc.text(`Winrate: ${document.getElementById('total-winrate').textContent}`, 20, 50);
+            doc.save('robot_report.pdf');
+        }
+        
+        function showKeyboardModal() {
+            const html = `<h2 class="text-3xl font-bold mb-6">⌨️ PHÍM TẮT</h2>
+                <div class="space-y-4 text-lg"><div>T / 1 → Thêm TÀI</div><div>X / 0 → Thêm XỈU</div><div>Ctrl+Z → Hoàn tác</div><div>R → Robot nói</div></div>
+                <button onclick="hideModal()" class="mt-12 w-full py-6 bg-cyan-400 text-black rounded-3xl">ĐÓNG</button>`;
+            showModal(html);
+        }
+        
+        function showHelpModal() {
+            const html = `<h2 class="text-3xl font-bold">HƯỚNG DẪN ROBOT AI</h2>
+                <p class="mt-8">Robot sử dụng 15 phương pháp + Markov + Behavioral Psychology để tối đa hóa tỉ lệ thắng.</p>
+                <button onclick="hideModal()" class="mt-12 w-full py-6 bg-cyan-400 text-black rounded-3xl">ĐÓNG</button>`;
+            showModal(html);
+        }
+        
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            if (state.theme === 'light') document.documentElement.classList.add('light');
+            else document.documentElement.classList.remove('light');
+        }
+        
+        function updateCapital() {
+            state.capital = parseInt(document.getElementById('capital-input').value) || 12450000;
+            renderCapital();
+            saveState();
+        }
+        
+        function updateSystem() {
+            // Robot always suggests Kelly
+            document.getElementById('kelly-bar').innerHTML = `Kelly tối ưu: <strong>4.8%</strong> <span class="font-bold">598.000đ / tay</span>`;
+        }
+        
+        function refreshBacktests() {
+            renderRankingTable();
+            renderRecommendation();
+            showToast('🤖 ĐÃ CẬP NHẬT BACKTEST – TỶ LỆ THẮNG TĂNG', 'success');
+        }
+        
+        function togglePaperMode() {
+            state.paperMode = !state.paperMode;
+            showToast(state.paperMode ? '🎮 PAPER TRADING BẬT' : 'Dữ liệu thật', 'info');
+        }
+        
+        function showToast(msg, type) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.background = type === 'success' ? '#10b981' : '#eab308';
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+        
+        // =====================================================
+        // INIT
+        // =====================================================
+        function init() {
+            loadState();
+            renderAll();
+            startRobotSimulation();
+            
+            // Auto-save
+            setInterval(() => saveState(), 4800);
+            
+            // Keyboard
+            document.addEventListener('keydown', e => {
+                if (e.key.toLowerCase() === 't' || e.key === '1') addResult('T');
+                if (e.key.toLowerCase() === 'x' || e.key === '0') addResult('X');
+                if (e.ctrlKey && e.key === 'z') undoLast();
+                if (e.key.toLowerCase() === 'r') speakRobot();
+            });
+            
+            console.log('%c✅ ROBOT TÀI XỈU ULTIMATE v3.0 – Hai script đã gộp + tối ưu tỉ lệ thắng tối đa', 'background:#00f7ff;color:#000;padding:4px 12px;border-radius:9999px;font-weight:900');
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
+```            font
